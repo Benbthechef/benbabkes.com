@@ -1,0 +1,12 @@
+# Source files and private documents stay off the public site
+*.indd
+*.idml
+*.ai
+*.psd
+*.3dm
+*.3dmbak
+*.rvt
+*.docx
+.env
+node_modules/
+.claude/settings.local.json

@@ -6,7 +6,7 @@ const site = "http://localhost:4273", shots = process.argv[2];
 const pages = ["/", "/about/", "/resume/", "/work/the-table/", "/work/portland-resonance/", "/work/eugene-market-hall/", "/work/olive-st-commons/", "/nope"];
 const b = await openBrowser();
 let bad = 0;
-for (const [w, h, mode] of [[320, 640, "light"], [390, 844, "dark"], [768, 1024, "light"], [1280, 800, "light"], [1920, 1080, "dark"]]) {
+for (const [w, h, mode] of [[320, 640, "light"], [390, 844, "dark"], [391, 844, "light"], [844, 390, "light"], [768, 1024, "light"], [1280, 800, "light"], [1281, 800, "dark"], [1920, 1080, "dark"]]) {
   await b.send("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: w < 800 });
   await b.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: mode }] });
   for (const page of pages) {

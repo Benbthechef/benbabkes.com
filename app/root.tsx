@@ -2,7 +2,8 @@ import "@fontsource-variable/inter/opsz.css";
 import "@fontsource/ibm-plex-mono/latin-400.css";
 import "./styles/tokens.css";
 import "./styles/site.css";
-import { Links, Meta, Outlet, Scripts, ScrollRestoration } from "react-router";
+import { useEffect, useRef } from "react";
+import { Links, Meta, Outlet, Scripts, ScrollRestoration, useLocation } from "react-router";
 import { lightsScript } from "./components/lights";
 
 export function Layout({ children }: { children: React.ReactNode }) {
@@ -16,6 +17,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <link rel="icon" href="/favicon.ico" sizes="32x32" />
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+        <noscript><style>{".chain, .sign-note, .footer button { display: none !important; }"}</style></noscript>
         <script dangerouslySetInnerHTML={{ __html: lightsScript }} />
         <Meta />
         <Links />
@@ -29,4 +31,13 @@ export function Layout({ children }: { children: React.ReactNode }) {
   );
 }
 
-export default function App() { return <Outlet />; }
+export default function App() {
+  const { pathname } = useLocation();
+  const before = useRef(pathname);
+  useEffect(() => { // a new page: put keyboards and screen readers at its start, as a full page load would
+    if (before.current === pathname) return;
+    before.current = pathname;
+    document.getElementById("main")?.focus({ preventScroll: true });
+  }, [pathname]);
+  return <Outlet />;
+}

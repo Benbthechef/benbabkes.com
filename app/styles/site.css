@@ -2,7 +2,7 @@
 html { -webkit-text-size-adjust: 100%; background: var(--color-ground); scroll-padding-top: calc(var(--header-height) + var(--rail-height) + 24px); overflow-x: clip; }
 body { margin: 0; min-height: 100svh; display: flex; flex-direction: column; overflow-x: clip; background: var(--color-ground); color: var(--color-text);
   font: 400 var(--text-body)/1.5 var(--font-text); font-optical-sizing: auto; -webkit-tap-highlight-color: transparent; }
-main { flex: 1; outline: none; }
+main { flex: 1; }
 h1, h2, h3, p, ol, ul, dl, dd, figure { margin: 0; padding: 0; }
 ol, ul { list-style: none; }
 h1, h2, h3 { font-weight: 600; text-wrap: balance; overflow-wrap: break-word; }
@@ -10,6 +10,7 @@ img { display: block; width: 100%; height: auto; }
 a { color: inherit; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 :focus-visible { outline: 3px solid var(--color-accent); outline-offset: 3px; border-radius: 1px; }
+main:focus-visible { outline: none; }
 .mono { font-family: var(--font-mono); font-size: var(--text-small); }
 .skip { position: fixed; left: 12px; top: -60px; z-index: 50; background: var(--color-text); color: var(--color-ground); padding: 12px 18px; }
 .skip:focus { top: 12px; }
@@ -26,6 +27,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .rail { position: relative; height: var(--rail-height); background: var(--rail) center top / 1200px 100% repeat-x; view-transition-name: rail; }
 .rail::after { content: ""; position: absolute; inset: 100% 0 auto; height: 13px; background: linear-gradient(var(--rail-cast), transparent); pointer-events: none; }
 @media (hover: hover) { .nav a:hover { border-bottom-color: var(--color-accent); } }
+/* short windows (a phone on its side): the header scrolls away instead of covering a quarter of the drawing */
+@media (max-height: 480px) { .header { position: relative; } html { scroll-padding-top: 0; } }
 @media (max-width: 359px) { .header-in { font-size: var(--text-small); } }
 
 /* home */
@@ -43,7 +46,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .chain::after { content: ""; width: 12px; height: 18px; border-radius: 6px; background: var(--color-text); }
 .chain:active { transform: translateY(10px); transition-duration: 70ms; }
 
-.tickets { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: var(--s36); overflow-x: clip;
+.tickets { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: start; row-gap: var(--s36); overflow-x: clip;
   padding-inline: max(calc(var(--space-page) - var(--space-gap) / 2), calc((100% - var(--width-page) - var(--space-gap)) / 2)); padding-bottom: var(--s72); }
 .slot { position: relative; padding: calc(var(--rail-height) - 12px) calc(var(--space-gap) / 2) 0; --angle: 0; --tug: 0; }
 /* one unbroken rail per row, drawn by the row's first slot and run past both edges of the window */
@@ -93,7 +96,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .sheet-top { position: absolute; top: 0; height: 100svh; max-height: calc(100% - 12px); background: var(--color-paper); }
 .sheet-in { position: relative; padding: clamp(40px, 5vw, 72px) clamp(0px, 2vw, 24px) var(--s96); }
 .sheet h1 { font-size: var(--text-display); line-height: 1.05; letter-spacing: -0.032em; }
-.hero-shot { background: var(--color-paper); }
+.drawing .hero-shot { background: var(--color-paper); }
 .sheet-body { view-transition-name: sheet-body; background: var(--color-paper); } /* own paper, so drawings still multiply onto it */
 .head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--s12) var(--s72); align-items: end; margin-bottom: var(--s36); }
 .about-project { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--s36) var(--s72); align-items: start; padding-top: var(--s48); }
@@ -110,7 +113,11 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .row + .row { margin-top: var(--s48); }
 .row figure { flex: var(--ratio) 1 0; min-width: 0; }
 .row.tall figure { flex: 0 1 calc(var(--ratio) * 720px); }
-.shot { display: block; cursor: zoom-in; }
+.shot { display: block; position: relative; cursor: zoom-in; }
+/* says "this opens": always on touch screens, on hover or focus with a mouse */
+.shot::after { content: ""; position: absolute; right: 6px; bottom: 6px; width: 28px; height: 28px; opacity: 0; transition: opacity var(--quick); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28' fill='none' stroke='white' stroke-width='2'%3E%3Cpath d='M16 7h5v5M21 7l-6 6M12 21H7v-5M7 21l6-6'/%3E%3C/svg%3E") rgb(26 26 26 / 0.72); }
+.shot:hover::after, .shot:focus-visible::after { opacity: 1; }
+@media (hover: none) { .shot::after { opacity: 1; } }
 .drawing img { mix-blend-mode: multiply; }
 figcaption { font-size: var(--text-small); line-height: 1.45; color: var(--color-paper-muted); margin-top: var(--s12); max-width: 60ch; }
 .scroll { overflow-x: auto; }
@@ -167,11 +174,12 @@ figcaption { font-size: var(--text-small); line-height: 1.45; color: var(--color
 .viewer.photo { background: #111; color: #f3f2ee; --color-accent: var(--forest-soft); }
 .stage { overflow: hidden; touch-action: none; cursor: grab; position: relative; }
 .stage:active { cursor: grabbing; }
-.stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transform-origin: 0 0; user-select: none; -webkit-user-drag: none; }
+.stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: center / contain no-repeat; transform-origin: 0 0; user-select: none; -webkit-user-drag: none; }
 .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s18); padding: var(--s6) var(--space-page) calc(var(--s6) + env(safe-area-inset-bottom)); border-top: 1px solid color-mix(in srgb, currentColor 25%, transparent); }
 .bar p { flex: 1 1 260px; font-size: var(--text-small); }
 .bar button { min-height: 44px; min-width: 44px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 .bar button:disabled { opacity: 0.4; cursor: default; }
+@media (max-width: 599px) { .bar { justify-content: space-between; } .bar p { flex-basis: 100%; padding-top: var(--s6); } }
 html:has(.viewer[open]) { overflow: hidden; }
 
 /* the ticket pull. The whole ticket and its picture grow into the sheet; the page behind waits,
@@ -182,6 +190,10 @@ html:has(.viewer[open]) { overflow: hidden; }
 ::view-transition-image-pair(.pull) { overflow: clip; }
 ::view-transition-group(.paper) { box-shadow: 0 12px 32px rgb(0 0 0 / 0.2); }
 ::view-transition-old(.photo), ::view-transition-new(.photo) { height: 100%; width: 100%; object-fit: cover; }
+/* one print, never a double exposure: the big photo fills the small frame exactly, so it carries the whole move.
+   Opening, the ticket's copy waits underneath in case the big one is still loading. */
+::view-transition-old(.photo), ::view-transition-new(.photo) { animation: none; }
+html:not(:has(.sheet-top))::view-transition-new(.photo) { opacity: 0; }
 ::view-transition-old(.paper), ::view-transition-new(.paper) { height: 100%; width: 100%; animation-duration: 160ms; }
 ::view-transition-group(sheet-body) { animation: none; }
 ::view-transition-old(sheet-body) { animation: 120ms ease-in forwards gone; }
@@ -199,13 +211,13 @@ html:not(:has(.sheet-top))::view-transition-old(.paper), html:not(:has(.sheet-to
 ::view-transition-old(rail-2) { animation: 120ms 60ms forwards gone; }
 ::view-transition-new(rail-2) { animation: 120ms 260ms backwards appear; }
 /* the hand: a tug down to free the ticket, and a push up into the rail to hang it */
-html:has(.sheet-top)::view-transition-image-pair(.pull) { animation: tug var(--pull) ease-out; }
-html:not(:has(.sheet-top))::view-transition-image-pair(.pull) { animation: hang var(--pull) ease-in-out; }
+html:has(.sheet-top)::view-transition-image-pair(.pull) { animation: tug var(--pull) ease-out both; } /* both: the layers inside inherit it, and without it they show before their cue */
+html:not(:has(.sheet-top))::view-transition-image-pair(.pull) { animation: hang var(--pull) ease-in-out both; }
 @keyframes tug { 0%, 100% { translate: 0 0; } 22% { translate: 0 14px; } }
 @keyframes hang { 0%, 45% { translate: 0 0; } 82% { translate: 0 11px; } 100% { translate: 0 0; } }
 /* no ticket to travel (say, Resume to a project): just swap */
 ::view-transition-old(.pull):only-child { animation: 120ms forwards gone !important; }
-::view-transition-new(.pull):only-child { animation: 160ms backwards appear !important; }
+::view-transition-new(.pull):only-child { animation: 160ms backwards appear !important; opacity: 1 !important; }
 @keyframes appear { from { opacity: 0; } }
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
 @keyframes gone { to { opacity: 0; } }

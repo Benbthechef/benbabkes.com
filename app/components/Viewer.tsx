@@ -67,10 +67,11 @@ export function Viewer({ shots, at, setAt }: { shots: Shot[]; at: number | null;
   return (
     <dialog ref={dialog} className={`viewer ${shot ? imageInfo(shot.img).kind : ""}`} aria-label={shot?.caption ?? "Image viewer"} onClose={() => setAt(null)} onKeyDown={keys}>
       <div ref={stage} className="stage" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onDoubleClick={(e) => zoom(zoomed ? 0.01 : 2.5, e.clientX, e.clientY)}>
-        <img ref={img} key={shot?.img} src={shot ? largest(shot.img) : undefined} alt={shot?.alt ?? ""} draggable={false} />
+        {/* the small copy shows while the big one loads */}
+        <img ref={img} key={shot?.img} src={shot ? largest(shot.img) : undefined} alt={shot?.alt ?? ""} draggable={false} style={shot ? { backgroundImage: `url(/img/${shot.img}.jpg)` } : undefined} />
       </div>
       <div className="bar">
-        <p>{shot?.caption}</p>
+        <p aria-live="polite">{shot?.caption}</p>
         <button type="button" onClick={() => zoom(1 / 1.6)} disabled={!zoomed}>Zoom out</button>
         <button type="button" onClick={() => zoom(1.6)}>Zoom in</button>
         <button type="button" onClick={() => go(-1)} disabled={!at}>Previous</button>

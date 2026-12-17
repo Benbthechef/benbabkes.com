@@ -22,6 +22,9 @@ export default function ProjectPage() {
 const PAGE = 1312; // widest a row of images gets, in px
 const ratio = (s: Shot) => imageInfo(s.img).w / imageInfo(s.img).h;
 
+// On a phone the long section opens on the building, not on the solid ground at its left edge.
+const startOnBuilding = (el: HTMLDivElement | null) => { if (el) el.scrollLeft = (el.scrollWidth - el.clientWidth) * 0.3; };
+
 function ProjectSheet({ p }: { p: Project }) {
   const [at, setAt] = useState<number | null>(null);
   const shots = [p.hero, ...p.sections.flatMap((s) => s.rows.flat())];
@@ -48,7 +51,7 @@ function ProjectSheet({ p }: { p: Project }) {
           const sizes = long ? "(max-width: 1200px) 1100px, 1312px" : `(max-width: 799px) 92vw, ${Math.round((PAGE * ratio(s)) / Math.max(total, 1.75))}px`;
           return (
             <figure key={s.img} style={{ "--ratio": ratio(s) } as React.CSSProperties}>
-              <div className={long ? "scroll" : undefined}><a {...opens(s)}><Picture id={s.img} alt={s.alt} sizes={sizes} /></a></div>
+              <div className={long ? "scroll" : undefined} ref={long ? startOnBuilding : undefined}><a {...opens(s)}><Picture id={s.img} alt={s.alt} sizes={sizes} /></a></div>
               <figcaption>{s.caption}</figcaption>
             </figure>
           );

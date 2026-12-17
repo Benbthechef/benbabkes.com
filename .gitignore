@@ -10,7 +10,3 @@
 .env
 node_modules/
 .claude/settings.local.json
-
-build/
-.react-router/
-node_modules/

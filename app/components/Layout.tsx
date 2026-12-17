@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Link, NavLink } from "react-router";
+import { aboutReady } from "../content/about";
 import { email } from "../content/site";
 import { useLights } from "./lights";
 import { pull } from "./pull";
@@ -14,7 +15,7 @@ export function Layout({ children, sheet, on }: { children: ReactNode; sheet?: b
           <Link className="name" to="/" viewTransition>Ben Babkes</Link>
           <nav className="nav" aria-label="Main">
             <NavLink to="/" end viewTransition className={on === "work" ? "on" : undefined}>Work</NavLink>
-            <NavLink to="/about" viewTransition>About</NavLink>
+            {(aboutReady || import.meta.env.DEV) && <NavLink to="/about" viewTransition>About</NavLink>}
             <NavLink to="/resume" viewTransition>Resume</NavLink>
           </nav>
         </div>

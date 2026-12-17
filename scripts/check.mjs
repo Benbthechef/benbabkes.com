@@ -1,9 +1,9 @@
 // Opens every page at phone, tablet and desktop sizes and reports anything broken.
 // Run `npm run preview` in one window, then `npm run check`. Add a folder name to also save pictures there.
-import { writeFileSync } from "node:fs";
+import { existsSync, writeFileSync } from "node:fs";
 import { openBrowser, wait } from "./browser.mjs";
 const site = "http://localhost:4273", shots = process.argv[2];
-const pages = ["/", "/about/", "/resume/", "/work/the-table/", "/work/portland-resonance/", "/work/eugene-market-hall/", "/work/olive-st-commons/", "/nope"];
+const pages = ["/", ...(existsSync("build/client/about") ? ["/about/"] : []), "/resume/", "/work/the-table/", "/work/portland-resonance/", "/work/eugene-market-hall/", "/work/olive-st-commons/", "/nope"];
 const b = await openBrowser();
 let bad = 0;
 for (const [w, h, mode] of [[320, 640, "light"], [390, 844, "dark"], [391, 844, "light"], [844, 390, "light"], [768, 1024, "light"], [1280, 800, "light"], [1281, 800, "dark"], [1920, 1080, "dark"]]) {

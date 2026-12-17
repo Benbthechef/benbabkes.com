@@ -23,9 +23,15 @@ main:focus-visible { outline: none; }
 .nav { display: flex; gap: clamp(14px, 3vw, 36px); }
 .nav a { border-block: 2px solid transparent; transition: border-color var(--quick); }
 .nav a[aria-current="page"], .nav a.on { border-bottom-color: currentColor; }
-/* the rail: a rendered aluminum extrusion (scripts/rail.py), and the shadow its lip throws on the paper */
-.rail { position: relative; height: var(--rail-height); background: var(--rail) center top / 1200px 100% repeat-x; view-transition-name: rail; }
-.rail::after { content: ""; position: absolute; inset: 100% 0 auto; height: 13px; background: linear-gradient(var(--rail-cast), transparent); pointer-events: none; }
+/* the rail: an aluminum extrusion screwed to the wall, with a stop on each end (parts rendered by scripts/rail.py).
+   The same length on every page. Its shadow falls on the wall and the paper. */
+.rail { position: relative; height: var(--rail-height); width: min(100% - 2 * var(--rail-inset), var(--rail-width)); margin-inline: auto; border-radius: 4px; view-transition-name: rail;
+  background: var(--cap-l) left / 18px 100% no-repeat, var(--cap-r) right / 18px 100% no-repeat,
+    var(--screw-a) left 40px top 10px / 18px no-repeat, var(--screw-b) center top 10px / 18px no-repeat, var(--screw-a) right 40px top 10px / 18px no-repeat,
+    var(--rail-metal) center top / 1200px 100% repeat-x;
+  box-shadow: 0 1px 2px var(--rail-cast), 0 7px 10px -2px var(--rail-cast); }
+/* phones: too narrow to see the ends, so it runs edge to edge */
+@media (max-width: 699px) { :root { --rail-inset: 0px; } .slot .marbles { clip-path: none; } .rail { border-radius: 0; background: var(--screw-b) center top 10px / 18px no-repeat, var(--rail-metal) center top / 1200px 100% repeat-x; } }
 @media (hover: hover) { .nav a:hover { border-bottom-color: var(--color-accent); } }
 /* short windows (a phone on its side): the header scrolls away instead of covering a quarter of the drawing */
 @media (max-height: 480px) { .header { position: relative; } html { scroll-padding-top: 0; } }
@@ -46,23 +52,30 @@ main:focus-visible { outline: none; }
 .chain::after { content: ""; width: 12px; height: 18px; border-radius: 6px; background: var(--color-text); }
 .chain:active { transform: translateY(10px); transition-duration: 70ms; }
 
+.pass { container-type: inline-size; }
 .tickets { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: start; row-gap: var(--s36); overflow-x: clip;
   padding-inline: max(calc(var(--space-page) - var(--space-gap) / 2), calc((100% - var(--width-page) - var(--space-gap)) / 2)); padding-bottom: var(--s72); }
-.slot { position: relative; padding: calc(var(--rail-height) - 12px) calc(var(--space-gap) / 2) 0; --angle: 0; --tug: 0; }
-/* one unbroken rail per row, drawn by the row's first slot and run past both edges of the window */
-.slot-rail { display: none; position: absolute; z-index: 2; top: 0; left: calc(-1 * var(--row-start)); width: 100vw; }
-.tickets { --row-start: max(calc(var(--space-page) - var(--space-gap) / 2), calc((100vw - var(--width-page) - var(--space-gap)) / 2)); }
-.slot:nth-child(4n + 1) .slot-rail { display: block; }
+.slot { position: relative; padding: calc(var(--rail-height) - 12px) calc(var(--space-gap) / 2) 0; --angle: 0; --tug: 0; --slide: 0; --lean: 0; }
+/* one rail per row, drawn by the row's first slot. cqw = the width of the page without its scroll bar */
+.tickets { --row-start: max(calc(var(--space-page) - var(--space-gap) / 2), calc((100cqw - var(--width-page) - var(--space-gap)) / 2));
+  --rail-start: calc(max(var(--rail-inset), (100cqw - var(--rail-width)) / 2) - var(--row-start)); --rail-long: min(100cqw - 2 * var(--rail-inset), var(--rail-width)); }
+.slot-rail, .marbles { display: none; position: absolute; left: var(--rail-start); width: var(--rail-long); }
+.slot-rail { z-index: 2; top: 0; margin: 0; }
+/* behind the paper: what actually holds it up */
+.marbles { top: calc(var(--rail-height) - 2px); height: 10px; background: var(--marbles) center top / 240px 10px repeat-x; clip-path: inset(0 20px); }
+.slot:nth-child(4n + 1) :is(.slot-rail, .marbles) { display: block; }
 .slot:nth-child(n + 2) .slot-rail { view-transition-name: rail-2; }
-.slot-rail::before { content: ""; position: absolute; inset: 0 max(0px, calc(var(--row-start) - 60px)) 0 auto; width: 480px; background: var(--neon-on-rail); mix-blend-mode: screen; }
+.slot-rail::before { content: ""; position: absolute; inset: 0 0 0 auto; width: 480px; background: var(--neon-on-rail); mix-blend-mode: screen; }
 .slot::after { content: ""; position: absolute; inset: var(--rail-height) -32% -60px; background: var(--lamp-light); pointer-events: none; }
-/* paper: hinged where the rail grips it. paper.ts drives --angle and --tug */
-.ticket { position: relative; z-index: 1; color: var(--color-paper-text); transform-origin: 50% 0; }
+/* paper: hinged where the rail grips it. paper.ts drives --angle, --tug, --slide and --lean */
+.ticket { position: relative; z-index: 1; color: var(--color-paper-text); transform-origin: 50% 0; translate: calc(var(--slide) * 1px); touch-action: pan-y pinch-zoom; }
+.ticket a { -webkit-user-drag: none; }
+.slot.sliding .ticket, .slot.sliding .ticket a { cursor: grabbing; user-select: none; }
 /* only while it moves, so the print stays sharp at rest */
-.slot.moving .ticket { transform: perspective(1100px) translateY(calc(var(--tug) * 1px)) rotateX(calc(var(--angle) * 1deg)); }
+.slot.moving .ticket { transform: perspective(1100px) translateY(calc(var(--tug) * 1px)) rotateX(calc(var(--angle) * 1deg)) skewX(calc(var(--lean) * 1deg)); }
 /* its shadow on the wall slides down and softens as the paper lifts */
 .ticket-shadow { position: absolute; z-index: 1; inset: calc(var(--rail-height) + 6px) calc(var(--space-gap) / 2 + 5px) 8px; border-radius: 2px; box-shadow: 0 5px 13px 1px var(--ticket-cast), 0 0 2px 5px rgb(20 24 26 / 0.07);
-  transform: translateY(calc(var(--angle) * 2.4px)) scaleX(calc(1 - var(--angle) * 0.003)); opacity: calc(1 - var(--angle) * 0.024); }
+  translate: calc(var(--slide) * 1px); transform: translateY(calc(var(--angle) * 2.4px)) scaleX(calc(1 - var(--angle) * 0.003)); opacity: calc(1 - var(--angle) * 0.024); }
 .ticket-paper, .sheet-bg { position: absolute; inset: 0; background: var(--color-paper);
   -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 8px 100%; mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 8px 100%; }
 .ticket-paper { background-image: var(--paper-light); }
@@ -80,7 +93,7 @@ main:focus-visible { outline: none; }
 .ticket-order li { display: grid; grid-template-columns: 3ch 1fr; }
 @media (max-width: 899px) {
   .tickets { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .slot:nth-child(odd) .slot-rail { display: block; }
+  .slot:nth-child(odd) :is(.slot-rail, .marbles) { display: block; }
 }
 @media (max-width: 699px) {
   .hero { flex-direction: column; align-items: flex-start; gap: var(--s24); }

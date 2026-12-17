@@ -12,6 +12,7 @@ Ben's architecture portfolio site: React 19, React Router 8 (every page prerende
 - Words and image choices: `app/content/` (`projects.ts`, `resume.ts`, `site.ts`)
 - Colors, type, spacing, timing: `app/styles/tokens.css`. Everything else: `site.css`
 - The ticket pull: names in `app/components/pull.ts`, motion at the end of `site.css`
+- The rail: parts rendered by `python -I scripts/rail.py` (metal, end caps, screws, marbles), assembled in `.rail` in `site.css`. How tickets swing and slide: `app/components/paper.ts`
 - Images: `python -I scripts/images.py ["../../OneDrive - University Of Oregon/y3/Portfolio/Website/prep-table.jpg"] [ids]` makes them from `y3/Portfolio/Portfolio-v1/links`
 
 ## Commands

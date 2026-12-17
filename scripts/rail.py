@@ -1,5 +1,10 @@
-"""Renders the ticket rail: a brushed aluminum extrusion, shaded from its real cross-section.
-Run:  python scripts/rail.py     Writes public/img/rail-light.webp and rail-dark.webp (2x, tiles sideways)."""
+"""Renders the ticket rail's parts, shaded from their real shapes, all at 2x:
+  metal   the brushed aluminum extrusion (tiles sideways)      public/img/rail-*.webp
+  cap     the molded stop on each end, l and r                 public/img/rail/
+  screw   two pan heads, turned differently
+  marbles the glass balls behind the lip that pinch the paper (tiles sideways)
+Run:  python scripts/rail.py"""
+import os
 import numpy as np
 from PIL import Image
 
@@ -40,21 +45,52 @@ def shade(stops):
     occl = np.interp(np.arange(H), [0, 2, 60, 80, 87], [.82, 1, 1, .86, .5])   # under the lip is dark
     return out * occl[:, None, None]
 
-# --- screws: pan heads with a Phillips cross, none turned quite the same way -------------------------
-def screw(img, cx, cy, turn, stops, r=11):
-    yy, xx = np.mgrid[0:H, 0:W]; dx, dy = xx - cx, yy - cy; d = np.hypot(dx, dy)
-    seat = np.clip((r + 4 - d) / 4, 0, 1) * (d > r - 1)
-    img *= 1 - .45 * seat[..., None] * np.clip(.6 + dy / r * .5, .2, 1)[..., None]           # soft shadow around the head
-    a = np.clip(r - d, 0, 1)[..., None]
+# --- screws: pan heads with a Phillips cross ---------------------------------------------------------
+def over(rgb, a): return np.dstack([rgb, np.clip(a, 0, 1) * 255])
+def screw(turn, stops, r=11, size=36):
+    yy, xx = np.mgrid[0:size, 0:size] + .5; dx, dy = xx - size / 2, yy - size / 2; d = np.hypot(dx, dy)
+    a = np.clip(r - d, 0, 1)
+    seat = .5 * np.clip((r + 5 - np.hypot(dx, dy - 1.5)) / 5, 0, 1)                           # soft shadow around the head
     t = -dy / r * 1.05 * np.clip(d / r, 0, 1) ** 1.5 + .12 + .02 * np.sin(d * 2.2)
-    head = env(t, stops) * .97
     c, s = np.cos(turn), np.sin(turn); u, v = dx * c + dy * s, -dx * s + dy * c
     cross = np.clip(1.6 - np.minimum(np.abs(u), np.abs(v)), 0, 1) * np.clip(6.5 - d, 0, 1)
-    lit = np.clip((np.roll(cross, 1, 0) - cross), 0, 1)                                      # bottom edge of the cut catches light
-    head = head * (1 - .72 * cross[..., None]) + 60 * lit[..., None]
-    img[:] = img * (1 - a) + head * a
+    lit = np.clip((np.roll(cross, 1, 0) - cross), 0, 1)                                       # bottom edge of the cut catches light
+    head = env(t, stops) * .97 * (1 - .72 * cross[..., None]) + 60 * lit[..., None]
+    alpha = a + seat * (1 - a)
+    return over(head * (a / np.maximum(alpha, 1e-6))[..., None], alpha)
 
+# --- end caps: a solid stop, a little proud of the rail, with a rounded outer edge --------------------
+def cap(stops, w=36):
+    yy, xx = np.mgrid[0:H, 0:w] + .5
+    edge = np.minimum.reduce([xx / 9, yy / 7, (H - yy) / 10, (w - 4 - xx) / 2.5])             # distance in from each edge
+    up = np.clip(1 - yy / 7, 0, 1) * 1.1 - np.clip(1 - (H - yy) / 12, 0, 1) * 1.25            # top faces the lamps, bottom the floor
+    side = -.35 * np.clip(1 - xx / 9, 0, 1)
+    t = .06 + up + side + .012 * rng.standard_normal((H, w)) + .05 * (1 - yy / H)
+    img = env(t, stops) * .9
+    img *= (.72 + .28 * np.clip(edge, 0, 1))[..., None]
+    img[:, w - 4:] = 0
+    alpha = np.where(xx < w - 4, 1, .55 * np.clip(1 - (xx - (w - 4)) / 4, 0, 1))              # thin shadow where it meets the rail
+    return over(img, alpha)
+
+# --- glass marbles: only their undersides show below the lip ------------------------------------------
+def marbles(stops, dark, w=480, h=20, r=9):
+    out = np.zeros((h, w, 4)); yy, xx = np.mgrid[0:h, 0:w] + .5
+    for cx in (np.arange(25) + .5) * w / 25:                                                  # shoulder to shoulder, as they sit in the real thing
+        dx, dy = (xx - cx) / r, (yy - 4) / r; d = np.hypot(dx, dy); a = np.clip((1 - d) * r, 0, 1)
+        glass = np.array([150, 176, 170.]) if not dark else np.array([66, 62, 54.])
+        rim = np.clip((d - .55) / .45, 0, 1) ** 2                                              # glass is dark at its edge
+        glow = np.exp(-((dx + .1) ** 2 / .22 + (dy - .62) ** 2 / .05))                         # light gathers at the far side
+        img = glass * (1 - .6 * rim)[..., None] + glow[..., None] * (np.array([105, 85, 85.]) if not dark else np.array([170, 118, 62.]))
+        img *= np.clip(.45 + yy / h * 1.6, 0, 1)[..., None]                                    # shaded by the lip above
+        out = np.where(a[..., None] > 0, np.dstack([img, a * 255]), out)
+    return out
+
+os.makedirs("public/img/rail", exist_ok=True)
+def save(img, path):
+    n = rng.normal(0, .8, img.shape); n[..., 3:] = 0
+    Image.fromarray(np.clip(img + n, 0, 255).astype("uint8")).save(path, quality=86, method=6); print(path, os.path.getsize(path))
 for name, stops in (("light", LIGHT), ("dark", DARK)):
-    img = shade(stops)
-    for cx, turn in ((400, .3), (1200, 1.12), (2000, .74)): screw(img, cx, 38, turn, stops)
-    Image.fromarray(np.clip(img + rng.normal(0, .8, img.shape), 0, 255).astype("uint8")).save(f"public/img/rail-{name}.webp", quality=86, method=6)
+    save(shade(stops), f"public/img/rail-{name}.webp")
+    c = cap(stops); save(c, f"public/img/rail/cap-l-{name}.webp"); save(c[:, ::-1], f"public/img/rail/cap-r-{name}.webp")
+    for k, turn in (("a", .3), ("b", 1.12)): save(screw(turn, stops), f"public/img/rail/screw-{k}-{name}.webp")
+    save(marbles(stops, name == "dark"), f"public/img/rail/marbles-{name}.webp")

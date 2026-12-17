@@ -12,6 +12,7 @@ export function Ticket({ p }: { p: Project }) {
   return (
     <li className="slot">
       <div className="rail slot-rail" />
+      <div className="marbles" />
       <div className="ticket-shadow" style={on ? { opacity: 0 } : undefined} />
       <article className="ticket" style={pull(on, "paper", p.slug)}>
         <div className="ticket-paper" />

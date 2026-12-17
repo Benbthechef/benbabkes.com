@@ -20,7 +20,7 @@ export default function Home() {
         </div>
         <Sign />
       </section>
-      <ol ref={tickets} className="tickets" aria-label="Projects">{projects.map((p) => <Ticket key={p.slug} p={p} />)}</ol>
+      <div className="pass"><ol ref={tickets} className="tickets" aria-label="Projects">{projects.map((p) => <Ticket key={p.slug} p={p} />)}</ol></div>
     </Layout>
   );
 }

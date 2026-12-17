@@ -37,7 +37,7 @@ def save(im, path, **k): im.save(path, "WEBP", **({"quality": 82, "method": 6} |
 TILE, TALL = 1400, 1300
 def market():
     v, m = newest("market-hall")
-    if v: raise SystemExit(f"{v}: an export is here, but its reader isn't written yet")
+    if v: return market_export(v, m)
     im = page("m_sitesec.pdf", 21600); im = im.crop((0, 12, im.width, round(im.height * .955)))
     # the sheet's own title sits in the river; the caption on the page says it instead
     W, H = im.size; im.paste("white", (round(W * .7765), round(H * .7), round(W * .825), round(H * .9)))
@@ -47,6 +47,19 @@ def market():
     small = im.resize((1400, round(1400 * TALL / W)), Image.LANCZOS); save(small, f"{d}/all.webp")
     stops = [("Street", .225), ("First volume", .296), ("Second volume", .459), ("Riverbank", .68), ("River", .84)]
     return dict(w=W, h=TALL, tile=TILE, n=n, layers=[""], stops=[dict(name=a, x=b) for a, b in stops])
+
+def market_export(v, m):
+    """Stacks the export's layers (first is the bottom) on white. Stops come from the manifest, in feet."""
+    im = None
+    for l in m["layers"]:
+        i = Image.open(f"{v}/{l['file']}").convert("RGBA"); im = i if im is None else Image.alpha_composite(im, i)
+    im = Image.alpha_composite(Image.new("RGBA", im.size, "white"), im).convert("RGB"); feet = im.width / m["px_per_ft"]
+    im = im.resize((round(im.width * TALL / im.height), TALL), Image.LANCZOS); d = folder("market-hall"); W = im.width; n = -(-W // TILE)
+    for i in range(n): save(im.crop((i * TILE, 0, min(W, (i + 1) * TILE), TALL)), f"{d}/{i}.webp")
+    save(im.resize((1400, round(1400 * TALL / W)), Image.LANCZOS), f"{d}/all.webp")
+    short = {"Stair to the upper hall": "Stair", "Willamette River": "River"}
+    stops = [dict(name=short.get(t["name"], t["name"]), x=round(t["x_ft"] / feet, 4)) for t in m["stops"] if t["name"] not in ("Downtown block", "Between the halls")]
+    return dict(w=W, h=TALL, tile=TILE, n=n, layers=[""], stops=stops)
 
 # ---------------------------------------------------------------- The Table: five steps on one spot
 def table():

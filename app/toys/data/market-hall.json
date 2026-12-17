@@ -1,1 +1,1 @@
-{"w": 10350, "h": 1300, "tile": 1400, "n": 8, "layers": [""], "stops": [{"name": "Street", "x": 0.225}, {"name": "First volume", "x": 0.296}, {"name": "Second volume", "x": 0.459}, {"name": "Riverbank", "x": 0.68}, {"name": "River", "x": 0.84}]}
+{"w": 8320, "h": 1300, "tile": 1400, "n": 6, "layers": [""], "stops": [{"name": "Street", "x": 0.1953}, {"name": "Test kitchen", "x": 0.2988}, {"name": "Market kitchens", "x": 0.4481}, {"name": "Stair", "x": 0.5142}, {"name": "Riverbank", "x": 0.719}, {"name": "River", "x": 0.8858}]}

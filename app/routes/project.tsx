@@ -5,6 +5,7 @@ import { imageInfo, largest, Picture } from "../components/Picture";
 import { pull } from "../components/pull";
 import { NextTicket } from "../components/Ticket";
 import { Viewer } from "../components/Viewer";
+import { Toy } from "../toys/Toy";
 import { bySlug, projects, type Project, type Shot } from "../content/projects";
 import { pageMeta } from "../content/site";
 import NotFound from "./not-found";
@@ -77,6 +78,7 @@ function ProjectSheet({ p }: { p: Project }) {
             <dl className="facts mono">{facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
           </div>
           {p.sections.map((s) => <section className="part" key={s.title}><h2>{s.title}</h2>{s.rows.map(row)}</section>)}
+          <Toy slug={p.slug} />
           <NextTicket p={next} />
         </div>
       </Sheet>

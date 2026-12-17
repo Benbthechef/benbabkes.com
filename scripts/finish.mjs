@@ -1,10 +1,12 @@
 // After the build: make GitHub's 404 page a plain file with no app scripts, and write the sitemap.
 import { readFileSync, rmSync, writeFileSync } from "node:fs";
 const out = "build/client/";
-const plain = readFileSync(out + "404/index.html", "utf8")
+let plain = readFileSync(out + "404/index.html", "utf8")
   .replace(/<link rel="modulepreload"[^>]*>/g, "")
   .replace(/<script[\s\S]*?<\/script>/g, (s) => (s.includes('localStorage.getItem("lights")') ? s : ""))
   .replace(/<button type="button">Switch to dark<\/button>/, "");
+if (!plain.includes("</body>") || !plain.includes('class="koi"')) throw new Error("404.html has no pond");
+plain = plain.replace("</body>", '<script src="/koi.js" defer></script></body>');
 if (plain.includes("__reactRouter")) throw new Error("404.html still has router scripts");
 writeFileSync(out + "404.html", plain);
 for (const f of ["404", "404.data", "__spa-fallback.html"]) rmSync(out + f, { recursive: true, force: true });

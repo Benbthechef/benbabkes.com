@@ -150,6 +150,39 @@ figcaption { font-size: var(--text-small); line-height: 1.45; color: var(--color
 @media (hover: hover) { .next:hover h2 { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; } }
 @media (max-width: 520px) { .next { grid-template-columns: minmax(0, 120px) 1fr; } }
 
+/* the drawing you can use at the bottom of each project (app/toys) */
+.toy img, .toy canvas { user-select: none; -webkit-user-drag: none; }
+.toy-bar { display: flex; flex-wrap: wrap; gap: 0 var(--s18); margin-top: var(--s6); }
+.toy-bar button { min-height: 44px; min-width: 44px; text-align: left; border-block: 2px solid transparent; }
+.toy-bar button[aria-pressed="true"] { border-bottom-color: currentColor; }
+@media (hover: hover) { .toy-bar button:hover { border-bottom-color: var(--color-accent); } }
+.toy-range { width: 100%; height: 44px; margin: 0; accent-color: var(--color-paper-accent); touch-action: pan-y; }
+.walk { height: clamp(300px, 100svh - 390px, 640px); overflow: auto hidden; overscroll-behavior-x: contain; scrollbar-width: none; cursor: grab; }
+.walk::-webkit-scrollbar { display: none; }
+.walk.held { cursor: grabbing; }
+/* drawn taller than its window; --down slides it as the ground falls */
+.walk > div { position: relative; height: 136%; translate: 0 calc(var(--down) * -26.47%); }
+.walk img { position: absolute; top: 0; height: 100%; max-width: none; }
+.walk, .walk-map img { mix-blend-mode: multiply; }
+.walk-map { position: relative; margin-top: var(--s12); }
+.walk-map i { position: absolute; inset-block: -3px; border: 2px solid var(--color-paper-accent); background: rgb(47 93 70 / 0.1); pointer-events: none; }
+.walk-map input { position: absolute; left: 0; top: 50%; width: 100%; height: max(100%, 44px); translate: 0 -50%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
+.walk-map:has(input:focus-visible) { outline: 3px solid var(--color-accent); outline-offset: 5px; }
+.kit { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: var(--s24) var(--s48); align-items: center; }
+.kit-stage { position: relative; width: 100%; max-width: 680px; max-height: max(340px, 100svh - 210px); margin-inline: auto; }
+.kit-stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.toy-the-table .toy-still { max-width: 680px; margin-inline: auto; }
+.kit-note { min-height: 3em; font-size: var(--text-large); margin-bottom: var(--s12); max-width: 40ch; }
+@media (max-width: 799px) { .kit { grid-template-columns: minmax(0, 1fr); } .kit-stage { max-height: 48svh; } }
+.slats { position: relative; touch-action: pan-y; cursor: pointer; }
+.slats canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+.cut-section { position: relative; max-height: max(260px, 100svh - 420px); margin-inline: auto; touch-action: pan-y; cursor: ew-resize; mix-blend-mode: multiply; }
+.cut-section img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.cut-plan { position: relative; max-width: 760px; margin: var(--s24) auto 0; touch-action: pan-y; cursor: ew-resize; }
+.cut-plan img { mix-blend-mode: multiply; }
+.cut-plan i { position: absolute; inset-block: -8px; width: 3px; margin-left: -1.5px; background: var(--color-paper-accent); pointer-events: none; }
+
 /* plain pages */
 .prompt { background: #fff3c4; box-shadow: 0 0 0 4px #fff3c4; -webkit-box-decoration-break: clone; box-decoration-break: clone; color: #4a3b00; }
 .about { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: var(--s48) var(--s72); align-items: start; }
@@ -176,6 +209,8 @@ figcaption { font-size: var(--text-small); line-height: 1.45; color: var(--color
 }
 .lost { max-width: var(--width-page); margin: auto; padding: var(--s72) var(--space-page); }
 .lost h1 { font-size: clamp(5rem, 22vw, 13rem); line-height: 1; letter-spacing: -0.05em; }
+.koi { display: block; width: 100%; height: clamp(260px, 46svh, 460px); margin-top: var(--s36); touch-action: manipulation; cursor: pointer; }
+.koi-feed { min-height: 44px; text-decoration: underline; text-underline-offset: 4px; }
 .lost p { font-size: var(--text-large); margin-top: var(--s24); max-width: 46ch; }
 
 .footer { max-width: calc(var(--width-page) + 2 * var(--space-page)); width: 100%; margin: 0 auto; padding: var(--s24) var(--space-page) calc(var(--s24) + env(safe-area-inset-bottom)); display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s4) var(--s24); }

@@ -5,8 +5,8 @@ Ben's architecture portfolio site: React 19, React Router 8 (every page prerende
 ## Rules
 - This repo is public: no phone number, home address, resume source or original design files.
 - `public/CNAME` holds the custom domain. Do not delete it.
-- Preview changes and show Ben before pushing. Pushing to `main` updates the live site.
-- Online now (since 2026-12-16): the Coming Soon page, on `main`. The portfolio is on `build`, local only. It was up briefly that day; Ben took it down. Nothing goes online until he says so.
+- Pushing to `main` updates the live site.
+- The live site always shows the newest finished version (Ben, 2026-12-16). After each finished change on `build`: build, `npm run check`, scan for private details, commit, publish, check the live site, tell Ben. Never publish half-done or failing work.
 
 ## Where things are
 - Words and image choices: `app/content/` (`projects.ts`, `resume.ts`, `site.ts`)
@@ -28,4 +28,4 @@ Ben's architecture portfolio site: React 19, React Router 8 (every page prerende
 - `npm run resume` (preview running) reprints the resume PDF from the resume page; build again after
 
 ## Publishing
-1. Ben says yes. 2. Repo Pages source: GitHub Actions. 3. `git push origin build:main`; `.github/workflows/pages.yml` builds it and puts it online. 4. Check benbabkes.com. Back to Coming Soon: restore the five files of commit `5a4a403` on `main`, push, Pages source back to branch `main`.
+`git push origin build:main`; `.github/workflows/pages.yml` builds it and puts it online (Pages source: GitHub Actions). Then check benbabkes.com. To go back to Coming Soon: restore the five files of commit `5a4a403` on `main`, push, set the Pages source to branch `main`.

@@ -1,5 +1,6 @@
 // Serves build/client the way GitHub Pages does: folder addresses get a slash, unknown ones get 404.html.
 import { createServer } from "node:http";
+import { gzipSync } from "node:zlib";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { extname, join, normalize } from "node:path";
@@ -14,6 +15,7 @@ createServer((req, res) => {
   }
   const found = existsSync(file);
   if (!found) file = join(root, "404.html");
-  res.writeHead(found ? 200 : 404, { "content-type": types[extname(file)] || "application/octet-stream" });
-  res.end(readFileSync(file));
+  const type = types[extname(file)] || "application/octet-stream", zip = /text|svg|xml/.test(type) && /gzip/.test(req.headers["accept-encoding"] || ""); // GitHub compresses these too
+  res.writeHead(found ? 200 : 404, { "content-type": type, ...(zip && { "content-encoding": "gzip" }) });
+  res.end(zip ? gzipSync(readFileSync(file)) : readFileSync(file));
 }).listen(port, "127.0.0.1", () => console.log("http://localhost:" + port));

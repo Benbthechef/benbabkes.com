@@ -7,7 +7,7 @@ HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.expanduser("~/OneDrive - University Of Oregon/y3/Portfolio/Portfolio-v1/links")
 EXTRA = sys.argv[1] if len(sys.argv) > 1 else ""   # optional: the prep table photo
 ONLY = sys.argv[2:]   # optional: just these ids
-PHOTO, DRAW = [480, 960, 1600, 2400], [640, 1280, 2000, 3000]
+PHOTO, DRAW = [480, 720, 960, 1600, 2400], [640, 1280, 2000, 3000]
 # id: (source file, kind, crop in fractions l,t,r,b or None)
 IMG = {
  "table-park": ("t_park.jpg", "p", None), "table-parti": ("t_parti.pdf", "d", None), "table-fridge": ("t_fridge.pdf", "d", None),
@@ -53,7 +53,7 @@ for k, (f, kind, crop) in IMG.items():
         r = m.resize((w, round(H * w / W)), Image.LANCZOS)
         r.save(f"{HERE}/public/img/{k}-{w}.avif", quality=58 if kind == "p" else 62, speed=5)
         r.save(f"{HERE}/public/img/{k}-{w}.webp", quality=78 if kind == "p" else 82, method=5)
-    mid = ws[1] if len(ws) > 1 else ws[0]
+    mid = 960 if 960 in ws else ws[1] if len(ws) > 1 else ws[0]
     m.resize((mid, round(H * mid / W)), Image.LANCZOS).save(f"{HERE}/public/img/{k}.jpg", quality=80, progressive=True)
     out[k] = dict(w=W, h=H, widths=ws, kind="photo" if kind == "p" else "drawing"); print(k, W, H, flush=True)
 json.dump(out, open(HERE + "/app/content/images.json", "w"), indent=1)

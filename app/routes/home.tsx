@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { Layout } from "../components/Layout";
 import { usePaper } from "../components/paper";
 import { Sign } from "../components/Sign";
@@ -11,6 +11,14 @@ export const meta = () => pageMeta("Ben Babkes, architecture portfolio", "Archit
 export default function Home() {
   const tickets = useRef<HTMLOListElement>(null);
   usePaper(tickets);
+  // On a narrow screen the row scrolls sideways. Coming back from a project, it is where it was,
+  // so the closing ticket lands on its own spot on the rail (set before the page is pictured for the move).
+  useLayoutEffect(() => {
+    const row = tickets.current!, keep = () => sessionStorage.setItem("rail", String(row.scrollLeft));
+    try { row.scrollLeft = Number(sessionStorage.getItem("rail")) || 0; } catch { /* storage off: starts at the first ticket */ }
+    row.addEventListener("scroll", keep, { passive: true });
+    return () => row.removeEventListener("scroll", keep);
+  }, []);
   return (
     <Layout>
       <section className="hero">
@@ -20,7 +28,7 @@ export default function Home() {
         </div>
         <Sign />
       </section>
-      <div className="pass"><ol ref={tickets} className="tickets" aria-label="Projects">{projects.map((p) => <Ticket key={p.slug} p={p} />)}</ol></div>
+      <div className="pass"><div className="rail" /><div className="marbles" /><ol ref={tickets} className="tickets" aria-label="Projects">{projects.map((p) => <Ticket key={p.slug} p={p} />)}</ol></div>
     </Layout>
   );
 }

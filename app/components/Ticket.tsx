@@ -11,15 +11,13 @@ export function Ticket({ p }: { p: Project }) {
   const on = useViewTransitionState(`/work/${p.slug}`);
   return (
     <li className="slot">
-      <div className="rail slot-rail" />
-      <div className="marbles" />
       <div className="ticket-shadow" style={on ? { opacity: 0 } : undefined} />
       <article className="ticket" style={pull(on, "paper", p.slug)}>
         <div className="ticket-paper" />
         <div className="ticket-in">
           <p className="ticket-meta mono"><span>{p.course}</span><span>{p.term}</span></p>
           <div className="ticket-photo" style={pull(on, "photo", p.slug)}>
-            <Picture id={p.hero.img} alt="" sizes="(max-width: 899px) 46vw, 320px" first />
+            <Picture id={p.hero.img} alt="" sizes="(max-width: 699px) 42vw, (max-width: 899px) 31vw, 320px" first />
           </div>
           <TitleLink p={p} />
           <p className="ticket-kind">{p.kind}</p>

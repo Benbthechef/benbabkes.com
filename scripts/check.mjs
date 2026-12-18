@@ -16,7 +16,7 @@ for (const [w, h, mode] of [[320, 640, "light"], [390, 844, "dark"], [391, 844, 
       const imgs = [...document.querySelectorAll("main img")].filter(i => !i.closest("dialog"));
       for (const i of imgs) { i.loading = "eager"; await i.decode().catch(() => {}); }
       const small = [...document.querySelectorAll("header a, footer a, footer button, .chain, .button")].filter(e => e.getBoundingClientRect().height < 43.5).map(e => e.textContent || e.className);
-      return { wide: Math.round(Math.max(0, ...[...document.body.querySelectorAll("*")].filter(e => !e.closest(".scroll, dialog, .slot-rail")).map(e => e.getBoundingClientRect().right - innerWidth))), broken: imgs.filter(i => !i.naturalWidth).map(i => i.src), noAlt: imgs.filter(i => !i.hasAttribute("alt")).length, h1: document.querySelectorAll("h1").length, small, tall: document.documentElement.scrollHeight };
+      return { wide: Math.round(Math.max(0, ...[...document.body.querySelectorAll("*")].filter(e => !e.closest(".scroll, dialog, .tickets")).map(e => e.getBoundingClientRect().right - innerWidth))), broken: imgs.filter(i => !i.naturalWidth).map(i => i.src), noAlt: imgs.filter(i => !i.hasAttribute("alt")).length, h1: document.querySelectorAll("h1").length, small, tall: document.documentElement.scrollHeight };
     })()`);
     const problems = [r.wide > 0 && `${r.wide}px too wide`, r.broken.length && "broken images: " + r.broken, r.noAlt && "images with no alt text", r.h1 !== 1 && `${r.h1} main headings`, r.small.length && "small targets: " + r.small, b.errors.length && b.errors.join("; ")].filter(Boolean);
     if (problems.length) { bad++; console.log(w, page, problems.join(" | ")); }
